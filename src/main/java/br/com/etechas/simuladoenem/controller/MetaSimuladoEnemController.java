@@ -2,7 +2,7 @@ package br.com.etechas.simuladoenem.controller;
 
 import br.com.etechas.simuladoenem.entidades.MetaSimuladoEnem;
 import br.com.etechas.simuladoenem.repository.MetaSimuladoEnemRepository;
-
+import br.com.etechas.simuladoenem.service.MetaSimuladoEnemService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,11 +14,15 @@ import java.util.List;
 public class MetaSimuladoEnemController {
 
     private final MetaSimuladoEnemRepository repository;
+    private final MetaSimuladoEnemService service;
 
-    public MetaSimuladoEnemController(MetaSimuladoEnemRepository repository) {
+    public MetaSimuladoEnemController(
+            MetaSimuladoEnemRepository repository,
+            MetaSimuladoEnemService service) {
+
         this.repository = repository;
+        this.service = service;
     }
-
     @GetMapping
     public ResponseEntity<List<MetaSimuladoEnem>> listar() {
         return ResponseEntity.ok(repository.findAll());
@@ -35,10 +39,11 @@ public class MetaSimuladoEnemController {
     public ResponseEntity<MetaSimuladoEnem> cadastrar(
             @RequestBody MetaSimuladoEnem meta) {
 
-        MetaSimuladoEnem novaMeta = repository.save(meta);
+        MetaSimuladoEnem novaMeta = service.salvarSimulado(meta);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(novaMeta);
     }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<MetaSimuladoEnem> atualizar(
@@ -55,13 +60,14 @@ public class MetaSimuladoEnemController {
                     meta.setNotaMatematica(dados.getNotaMatematica());
                     meta.setNotaLinguagens(dados.getNotaLinguagens());
                     meta.setNotaRedacao(dados.getNotaRedacao());
-                    meta.setMediaFinal(dados.getMediaFinal());
-                    meta.setAtingiuMeta(dados.getAtingiuMeta());
 
-                    return ResponseEntity.ok(repository.save(meta));
+                    return ResponseEntity.ok(
+                            service.salvarSimulado(meta)
+                    );
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
